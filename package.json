@@ -11,10 +11,12 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "lint:md": "markdownlint-cli2 README.md \"quantum-mechanics-notes/**/*.md\" \"quantum-computing-and-information-notes/**/*.md\"",
-    "check": "npm run format:check && npm run lint:md && npm run build"
+    "check": "npm run format:check && npm run lint:md && npm run check:math && npm run build",
+    "check:math": "node scripts/check-math.mjs"
   },
   "dependencies": {
-    "markdown-it-mathjax3": "latest",
+    "@mdit/plugin-katex": "0.25.2",
+    "katex": "0.16.47",
     "vitepress": "latest"
   },
   "devDependencies": {
