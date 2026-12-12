@@ -51,7 +51,7 @@ These are used to evaluate the commutators between the components off angular mo
 On solving, we obtain the fundamental angular momentum commutation relations
 
 $$
-\begin{aligned} [\hat{L}_x, \hat{L}_y] &= i\hbar \hat{L}_z, \\ [\hat{L}_y, \hat{L}_z] &= i\hbar \hat{L}_x, \\ [\hat{L}_z, \hat{L}_x] &= i\hbar \hat{L}_y \end{aligned}
+\begin{aligned} {[\hat{L}_x, \hat{L}_y]} &= i\hbar \hat{L}_z, \\ {[\hat{L}_y, \hat{L}_z]} &= i\hbar \hat{L}_x, \\ {[\hat{L}_z, \hat{L}_x]} &= i\hbar \hat{L}_y \end{aligned}
 $$
 
 These can be expressed as

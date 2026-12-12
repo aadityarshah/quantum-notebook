@@ -1,5 +1,5 @@
 import { defineConfig } from "vitepress";
-import mathjax3 from "markdown-it-mathjax3";
+import { configureMath, renderForSearch } from "./math.mjs";
 import { readdirSync, readFileSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -27,7 +27,12 @@ export default defineConfig({
   description: "A personal notebook exploring quantum science and technology.",
   base: "/quantum-notebook/",
   cleanUrls: true,
-  markdown: { config: (md) => md.use(mathjax3) },
+  markdown: { config: configureMath },
+  // Defence in depth: fail the build if any KaTeX error span is rendered.
+  transformHtml(code, id) {
+    const m = code.match(/class="katex-error"[^>]*title="([^"]*)"/);
+    if (m) throw new Error(`KaTeX error in ${id}: ${m[1]}`);
+  },
   themeConfig: {
     siteTitle: "The Quantum Notebook",
     nav: [
@@ -61,7 +66,7 @@ export default defineConfig({
         link: "https://github.com/aadityarshah",
       },
     ],
-    search: { provider: "local" },
+    search: { provider: "local", options: { _render: renderForSearch } },
     outline: "deep",
     footer: {
       message: "Notes authored and maintained by Aaditya Shah.",

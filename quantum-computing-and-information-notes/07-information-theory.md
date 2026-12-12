@@ -32,7 +32,7 @@ $$
 
 The choice $k$ and the base of the logarithm is arbitrary. We choose base of the logarithm to be $2$ for the purposes of information theory since it makes calculations more convenient as we are concerned with coding the binary. From now on, $\log$ shall be interpreted as logarithm with base $2$, that is, $\log_2$ for our purposes.
 
-Also, since $p_i <leq 1$, we choose $k = -1$ to have positive information gain.
+Also, since $p_i \leq 1$, we choose $k = -1$ to have positive information gain.
 
 Therefore,
 

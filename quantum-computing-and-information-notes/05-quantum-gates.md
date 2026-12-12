@@ -193,7 +193,8 @@ On multiplying by $\hat{T}$ and choosing $\eta$ such that $\cos(\eta/2) = \cos^2
 
 $$
 \hat{T}\hat{H}\hat{T}\hat{H} = e^{i\pi/4}\{\cos(\eta/2)I - i \sin(\eta/2)\vec{p}\cdot \hat{\vec{\sigma}}\}
-\equiv \hat{R}_{\vec{p}}(\eta)$$
+\equiv \hat{R}_{\vec{p}}(\eta)
+$$
 
 where
 
@@ -218,7 +219,6 @@ $$
 \vec{q} = \frac{1}{\sqrt{1 + \cos^2(\pi/8)}} \left[\cos(\pi/8) \vec{e_x} - \sin(\pi/8) \vec{e_y} + cos(\pi/8) \vec{e_z} \right]
 
 $$
-
 
 Now, since $\hat{H}^2 = I$, we can write
 
@@ -328,6 +328,7 @@ $$
 \frac{1}{2} (1 - \hat{\sigma}_z) \ket{a} = a \ket{a}
 
 $$
+
 where $a \in \{0, 1\}$.
 
 So, for any function $f$,
@@ -476,8 +477,7 @@ $$
 
 $$
 
-
-Now, consider two  unit vectors $\vec{a}$ and $\vec{b}$. Using $[\vec{a}\cdot\hat{\vec{\sigma}}, \vec{b}\cdot\hat{\vec{\sigma}}] = 2i(\vec{a} \times \vec{b})\cdot \hat{\vec{\sigma}}$ and $\{\vec{a}\cdot\hat{\vec{\sigma}}, \vec{b}\cdot\hat{\vec{\sigma}}\} = 2 \vec{a}\cdot\vec{b}$, we get
+Now, consider two unit vectors $\vec{a}$ and $\vec{b}$. Using $[\vec{a}\cdot\hat{\vec{\sigma}}, \vec{b}\cdot\hat{\vec{\sigma}}] = 2i(\vec{a} \times \vec{b})\cdot \hat{\vec{\sigma}}$ and $\{\vec{a}\cdot\hat{\vec{\sigma}}, \vec{b}\cdot\hat{\vec{\sigma}}\} = 2 \vec{a}\cdot\vec{b}$, we get
 
 $$
 
@@ -517,11 +517,12 @@ We know position vector of a point on the Bloch sphere is given by
 
 $$
 
-\vec{n} = \sin (\theta) \cos (\\phi) \vec{e_x} + \sin (\theta) \sin (\phi) \vec{e_y} + \cos (\theta) \vec{e_z}
+\vec{n} = \sin (\theta) \cos (\phi) \vec{e_x} + \sin (\theta) \sin (\phi) \vec{e_y} + \cos (\theta) \vec{e_z}
 
 $$
 
 A few notable properties of these three vectors are as follows:
+
 1. $\vec{n}\cdot \vec{e_\theta} = \vec{n}\cdot \vec{e_\phi} = \vec{e_\theta}\cdot \vec{e_\phi}$
 2. $\vec{n}\times \vec{e_\theta} = \vec{e_\phi}, \vec{e_\theta}\times\vec{e_\phi} = \vec{n}, \vec{e_\phi}\times\vec{n} = \vec{e_\theta}$
 
@@ -750,4 +751,3 @@ $$
 For the first one to be true, the states need to be orthogonal whereas for the latter, the two must be same states up to physically irrelevant phase. But arbitrary quantum states need not be orthogonal or identical.
 
 Therefore, an arbitrary unknown quantum state cannot be perfectly cloned.
-$$

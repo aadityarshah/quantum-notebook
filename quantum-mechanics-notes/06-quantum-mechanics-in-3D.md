@@ -572,7 +572,7 @@ $$
 n = l - |m| \geq 0
 $$
 
-Thus, $ -l \leq m \leq l$.
+Thus, $-l \leq m \leq l$.
 
 Therefore,
 
