@@ -106,7 +106,7 @@ Thus, after oracle operates, the state is given by
 
 $$
 \ket{\psi_1} = \frac{1}{2^{(n+1)/2}}  \sum_{\ket{x}\in \{0, 1\}^n} (-1)^{f(x)} \ket{x} \left(\ket{f(x)} - \ket{f(x) \oplus 1} \right)
-$$s
+$$
 
 Consider applying Hadamard gate on a qubit in state $\ket{x}$. Then,
 
@@ -152,10 +152,7 @@ $$
 
 $$
 
-
-
-
 ## References
-* Deutsch, David. "Quantum Theory, the Church-Turing Principle and the Universal Quantum Computer." Proceedings of the Royal Society of London. Series A, Mathematical and Physical Sciences, vol. 400, no. 1818, 1985, pp. 97–117. JSTOR, doi.org.
-* Deutsch, David, and Richard Jozsa. "Rapid Solution of Problems by Quantum Computation." Proceedings of the Royal Society of London. Series A: Mathematical and Physical Sciences, vol. 439, no. 1907, Dec. 1992, pp. 553–58. The Royal Society Publishing, doi.org.
-$$
+
+- Deutsch, David. "Quantum Theory, the Church-Turing Principle and the Universal Quantum Computer." Proceedings of the Royal Society of London. Series A, Mathematical and Physical Sciences, vol. 400, no. 1818, 1985, pp. 97–117. JSTOR, doi.org.
+- Deutsch, David, and Richard Jozsa. "Rapid Solution of Problems by Quantum Computation." Proceedings of the Royal Society of London. Series A: Mathematical and Physical Sciences, vol. 439, no. 1907, Dec. 1992, pp. 553–58. The Royal Society Publishing, doi.org.

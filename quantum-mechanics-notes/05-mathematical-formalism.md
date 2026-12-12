@@ -671,7 +671,7 @@ $$
 
 which represents the time taken by the expectation value of $Q$ to change by one standard deviation.
 
-So on dividing both sides by $$|d\langle Q \rangle/ dt|$$, we get
+So on dividing both sides by $|d\langle Q \rangle/ dt|$, we get
 
 $$
 \sigma_{\hat{H}} \Delta t \geq \frac{\hbar}{2}
