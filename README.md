@@ -1,34 +1,35 @@
-# The Quantum Notebook
+# Library
 
 This repository contains my learning notes on quantum science and technology: quantum mechanics, quantum computing, quantum information, materials, devices, and related topics.
 
 The aim is to build a clear, connected understanding of the quantum world and the technologies built around it.
 
+The Library is an open collection of academic notes, published at <https://aadityarshah.github.io/library/>. It is at an early stage and the initial material is written by Aaditya Shah; corrections and contributions are welcome. Notes and original writing are licensed under CC BY 4.0 (`LICENSE-CONTENT.txt`), code under MIT (`LICENSE`). Some figures in `assets/` have unconfirmed sources; see `assets/README.md`.
+
 ## Repository Structure
 
 ```text
-quantum-notebook/
+library/
 ├── .github/workflows/             # PR checks and GitHub Pages deployment
 ├── .githooks/pre-push             # Local checks before pushing
 ├── docs/.vitepress/               # VitePress site configuration
 ├── assets/                        # Images used by the notes
 ├── docs/index.md                  # Website home page
-├── quantum-computing-and-information-notes/
-├── quantum-mechanics-notes/
+├── notes/<subject>/<area>/<collection>/   # The notes
 ├── scripts/sync-docs.mjs          # Build-time content sync
 ├── package.json                   # Site and tooling commands
 └── README.md
 ```
 
-The two `*-notes` directories are the canonical source. VitePress uses a build-time sync into the ignored `docs/` workspace; those generated copies are never committed.
+The `notes/` tree is the canonical source: `notes/<subject>/<area>/<collection>/`, for example `notes/quantum-science-and-technology/quantum-physics/intro-to-quantum-physics/`. VitePress builds from `docs/content/`, a build-time copy of the notes, assets and landing page that is ignored and never committed. URLs mirror the folders.
 
 The website source is the VitePress configuration in `docs/.vitepress/`, the homepage at `docs/index.md`, and the build script in `scripts/`. There is no separate frontend application—the site is generated from Markdown and configuration.
 
-The sidebar is generated from the numbered filenames, so adding a new note such as `05-new-topic.md` automatically places it in the right order. Run `npm run sync` to refresh the local VitePress content manually; `npm run dev` and `npm run build` run it automatically.
+The sidebar is generated from the numbered filenames, so adding a new note such as `05-new-topic.md` automatically places it in the right order. A new collection is a new folder with numbered notes and an `index.md` containing only metadata (`title`, `subject`, `area` and an optional `order`); `subject` and `area` must match the folder names above it. The landing page lists subjects, areas and collections automatically, and gains a subject filter once there is more than one subject. Images are referenced relative to the note, e.g. `../../../../assets/figure.png`. Run `npm run sync` to refresh the local VitePress content manually; `npm run dev` and `npm run build` run it automatically.
 
 ## Website and checks
 
-The notes are published as a VitePress site on GitHub Pages. Pull requests run formatting, Markdown linting, and a full site build before they can be merged.
+The notes are published as a VitePress site on GitHub Pages, served from `/<repository name>/` (the workflow sets `LIBRARY_BASE`; locally the site is at `/`). Pull requests run formatting, Markdown linting, and a full site build before they can be merged.
 
 To run the same checks before pushing, enable the repository hook once:
 
