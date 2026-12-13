@@ -941,7 +941,7 @@ $$
 \hat{a} := \frac{1}{\sqrt{2 \hbar m \omega}} (m\omega \hat{x} + i \hat{p})
 $$
 
-##### Commutators and Anticommutators
+#### Commutators and Anticommutators
 
 A commutator is denoted by $[A, B]$ and defined as $[A, B] := AB - BA$.
 

@@ -2,7 +2,7 @@
 // and KaTeX options as the site build. Exits 1 on any error.
 //
 //   node scripts/check-math.mjs [--root <dir>]   (default: repository root)
-import { readdirSync, readFileSync, statSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
 import { createMarkdownRenderer } from "vitepress";
 import katex from "katex";
@@ -12,15 +12,16 @@ const args = process.argv.slice(2);
 const rootIdx = args.indexOf("--root");
 const root = resolve(rootIdx >= 0 ? args[rootIdx + 1] : ".");
 
-const collections = readdirSync(root).filter(
-  (d) => /-notes$/.test(d) && statSync(join(root, d)).isDirectory(),
-);
-const files = collections.flatMap((d) =>
-  readdirSync(join(root, d))
-    .filter((f) => f.endsWith(".md"))
-    .sort()
-    .map((f) => join(root, d, f)),
-);
+// Every note under notes/<subject>/<area>/<collection>/.
+const walk = (dir) =>
+  readdirSync(dir, { withFileTypes: true }).flatMap((entry) =>
+    entry.isDirectory()
+      ? walk(join(dir, entry.name))
+      : entry.name.endsWith(".md")
+        ? [join(dir, entry.name)]
+        : [],
+  );
+const files = walk(join(root, "notes")).sort();
 
 const md = await createMarkdownRenderer(root, { config: configureMath }, "/");
 

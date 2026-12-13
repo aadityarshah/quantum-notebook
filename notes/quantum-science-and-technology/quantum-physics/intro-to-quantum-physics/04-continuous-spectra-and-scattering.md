@@ -296,7 +296,7 @@ $$
 
 From here, the solution will be depend upon two possibilities
 
-#### (I) $E < 0$
+### (I) $E < 0$
 
 The solution in this case will be given by
 
@@ -356,7 +356,7 @@ $$
 \psi = \sqrt{\frac{m \alpha}{\hbar}} e^{-m\alpha |x| / \hbar^2}
 $$
 
-#### (II) $E > 0$
+### (II) $E > 0$
 
 The solution in this case will be given by
 

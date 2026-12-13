@@ -1,20 +1,23 @@
 {
-  "name": "quantum-notebook",
+  "name": "library",
   "version": "1.0.0",
   "private": true,
   "type": "module",
   "scripts": {
     "sync": "node scripts/sync-docs.mjs",
     "dev": "node scripts/sync-docs.mjs && vitepress dev docs",
-    "build": "NODE_OPTIONS=--max-old-space-size=4096 node scripts/sync-docs.mjs && NODE_OPTIONS=--max-old-space-size=4096 vitepress build docs",
+    "build": "node scripts/sync-docs.mjs && node --max-old-space-size=4096 node_modules/vitepress/bin/vitepress.js build docs",
     "preview": "vitepress preview docs",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "lint:md": "markdownlint-cli2 README.md \"quantum-mechanics-notes/**/*.md\" \"quantum-computing-and-information-notes/**/*.md\"",
+    "lint:md": "markdownlint-cli2 README.md \"notes/**/*.md\"",
     "check": "npm run format:check && npm run lint:md && npm run check:math && npm run build",
     "check:math": "node scripts/check-math.mjs"
   },
   "dependencies": {
+    "@fontsource-variable/newsreader": "5.3.1",
+    "@fontsource/ibm-plex-mono": "5.3.2",
+    "@fontsource/ibm-plex-sans": "5.3.1",
     "@mdit/plugin-katex": "0.25.2",
     "katex": "0.16.47",
     "vitepress": "latest"

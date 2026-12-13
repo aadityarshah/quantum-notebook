@@ -185,7 +185,7 @@ where $\vec{e_x}, \vec{e_y}, \vec{e_z}$ are the vectors representing $x$, $y$ an
 
 Hence, every pure qubit state has an equivalent representation by a point on a sphere of unit radius. We call this sphere the Bloch sphere.
 
-<img src="../assets/bloch-sphere.png" alt="Bloch sphere" width="200">
+<img src="../../../../assets/bloch-sphere.png" alt="Bloch sphere" width="200">
 
 Also, note that for $\theta = 0$, we have
 

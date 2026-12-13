@@ -1,32 +1,34 @@
 import { defineConfig } from "vitepress";
-import { configureMath, renderForSearch } from "./math.mjs";
-import { readdirSync, readFileSync } from "node:fs";
-import { basename, dirname, join } from "node:path";
+import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { readCollections } from "./collections.mjs";
+import { configureMath, renderForSearch } from "./math.mjs";
 
-const docsRoot = dirname(fileURLToPath(import.meta.url));
+const notesDir = join(
+  dirname(fileURLToPath(import.meta.url)),
+  "..",
+  "..",
+  "notes",
+);
+const collections = readCollections(notesDir);
 
-function noteItems(directory: string) {
-  const folder = join(docsRoot, "..", directory);
-  return readdirSync(folder)
-    .filter((file) => file.endsWith(".md"))
-    .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))
-    .map((file) => {
-      const source = readFileSync(join(folder, file), "utf8");
-      const heading = source.match(/^#\s+(.+)$/m)?.[1]?.trim();
-      const slug = basename(file, ".md");
-      return {
-        text: heading ?? slug,
-        link: `/${directory}/${slug}`,
-      };
-    });
+// Local development and previews serve the site at "/". Deployment sets
+// LIBRARY_BASE to the project-site path, e.g. "/library/".
+const base = process.env.LIBRARY_BASE ?? "/";
+if (!/^\/(.*\/)?$/.test(base)) {
+  throw new Error(`LIBRARY_BASE must start and end with "/", got "${base}"`);
 }
 
+const repository = "https://github.com/aadityarshah/library";
+
 export default defineConfig({
-  title: "The Quantum Notebook",
-  description: "A personal notebook exploring quantum science and technology.",
-  base: "/quantum-notebook/",
+  title: "Library",
+  description:
+    "An open library of academic notes: structured explanations, definitions, derivations and worked examples.",
+  base,
   cleanUrls: true,
+  // sync-docs assembles the site source (landing page, notes, assets) here.
+  srcDir: "content",
   markdown: { config: configureMath },
   // Defence in depth: fail the build if any KaTeX error span is rendered.
   transformHtml(code, id) {
@@ -34,43 +36,28 @@ export default defineConfig({
     if (m) throw new Error(`KaTeX error in ${id}: ${m[1]}`);
   },
   themeConfig: {
-    siteTitle: "The Quantum Notebook",
-    nav: [
-      { text: "Home", link: "/" },
-      {
-        text: "Quantum Mechanics",
-        link: "/quantum-mechanics-notes/01-introduction-to-old-quantum-theory",
-      },
-      {
-        text: "Quantum Computing",
-        link: "/quantum-computing-and-information-notes/01-why-quantum-computing",
-      },
-    ],
-    sidebar: {
-      "/quantum-mechanics-notes/": [
-        {
-          text: "Quantum Mechanics",
-          items: noteItems("quantum-mechanics-notes"),
-        },
-      ],
-      "/quantum-computing-and-information-notes/": [
-        {
-          text: "Quantum Computing & Information",
-          items: noteItems("quantum-computing-and-information-notes"),
-        },
-      ],
-    },
+    siteTitle: "Library",
+    sidebar: Object.fromEntries(
+      collections.map((c) => [
+        c.link,
+        [
+          {
+            text: c.title,
+            items: c.notes.map((n) => ({ text: n.title, link: n.link })),
+          },
+        ],
+      ]),
+    ),
     socialLinks: [
       {
         icon: "github",
-        link: "https://github.com/aadityarshah",
+        link: repository,
       },
     ],
     search: { provider: "local", options: { _render: renderForSearch } },
     outline: "deep",
     footer: {
-      message: "Notes authored and maintained by Aaditya Shah.",
-      copyright: "Copyright © Aaditya Shah",
+      message: `Notes are licensed under <a href="${repository}/blob/main/LICENSE-CONTENT.txt">CC BY 4.0</a>. Initial collections written by Aaditya Shah.`,
     },
   },
 });

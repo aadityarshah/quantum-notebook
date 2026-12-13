@@ -8,7 +8,7 @@ A blackbody is an ideal object that absorbs all electromagnetic radiation fallin
 
 Experimentally, the spectrum looks like this
 
-<img src="../assets/blackbody-radiation-graph.jpg" alt="Blackbody radiation graph" width="390">
+<img src="../../../../assets/blackbody-radiation-graph.jpg" alt="Blackbody radiation graph" width="390">
 
 #### Rayleigh-Jeans Law
 
@@ -168,7 +168,7 @@ This was found to be inconsistent with the experiment. Thus, the conclusion that
 
 ### 5. Compton Effect
 
-<img src="../assets/compton-effect.webp" alt="Compton effect" width="390">
+<img src="../../../../assets/compton-effect.webp" alt="Compton effect" width="390">
 
 Suppose monochromatic X-rays with wavelength $\lambda$ are incident on a sample of graphite. They later emerge as scattered X-rays with wavelength $\lambda'$. A detector is used to measure the intensity of radiation scattered in any direction $\theta$ with respect to the direction of the incident X-ray beam. For a given scattering angle $\theta$, we measure the intensity and the wavelength $\lambda'$ of scattered beam. For all scattering angles except for $\theta=0^\circ$, two intensity peaks are measured, one at $\lambda$ which is the incident wavelength and other at $\lambda'$. The peaks are separated by $\Delta\lambda$ which depends on $\theta$ of the outgoing beam. The shifted peak is due to electrons that can recoil whereas unshifted peak at $\lambda$ is due to scattering from bound electrons or whole atoms. This separation is said to be the **Compton Shift**.
 

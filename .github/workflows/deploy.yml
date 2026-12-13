@@ -1,4 +1,4 @@
-name: Deploy Quantum Notebook
+name: Deploy Library
 
 on:
   push:
@@ -24,7 +24,10 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      # The site is served from /<repository name>/ ("/library/" in production).
       - run: npm run build
+        env:
+          LIBRARY_BASE: /${{ github.event.repository.name }}/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: docs/.vitepress/dist

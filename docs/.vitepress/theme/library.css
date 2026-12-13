@@ -1,0 +1,626 @@
+/* ==========================================================================
+   Library: design system
+   Paper and ink, a colour per collection, Newsreader for reading and
+   display, IBM Plex Sans for the interface, IBM Plex Mono for small labels.
+   ========================================================================== */
+
+:root {
+  --font-read:
+    "Newsreader Variable", Newsreader, Georgia, "Times New Roman", serif;
+  --font-ui: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono:
+    "IBM Plex Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+
+  /* Neutrals: the ink, rule and dark-mode families are shared with the
+     author's portfolio so the two read as relatives; the reading paper is a
+     lighter tone so they do not read as twins. */
+  --paper: #f6f8fc;
+  --paper-2: #e8eef8;
+  --ink: #0e1a33;
+  --ink-2: #33466a;
+  --muted: #53668a;
+  --rule: #cbd8ec;
+
+  /* One accent for links, focus and highlights, in both schemes. */
+  --link: #1a4fd1;
+  --accent: var(--link);
+
+  --measure: 43rem;
+}
+
+.dark {
+  --paper: #0a1222;
+  --paper-2: #101b30;
+  --ink: #eaf1ff;
+  --ink-2: #b9c9e6;
+  --muted: #8da3c9;
+  --rule: #22345a;
+  --link: #82b2ff;
+}
+
+/* Map the palette onto VitePress's variables. */
+.library {
+  --vp-font-family-base: var(--font-ui);
+  --vp-font-family-mono: var(--font-mono);
+  --vp-c-bg: var(--paper);
+  --vp-c-bg-alt: var(--paper-2);
+  --vp-c-bg-elv: var(--paper);
+  --vp-c-bg-soft: var(--paper-2);
+  --vp-c-divider: var(--rule);
+  --vp-c-gutter: var(--rule);
+  --vp-c-text-1: var(--ink);
+  --vp-c-text-2: var(--ink-2);
+  --vp-c-text-3: var(--ink-2);
+  --vp-c-brand-1: var(--accent);
+  --vp-c-brand-2: var(--accent);
+  --vp-c-brand-3: var(--accent);
+  --vp-c-brand-soft: color-mix(in srgb, var(--accent) 12%, transparent);
+  --vp-code-block-bg: var(--paper-2);
+  --vp-code-block-divider-color: var(--rule);
+  --vp-nav-height: 60px;
+  --vp-nav-bg-color: var(--paper);
+  --vp-sidebar-bg-color: var(--paper);
+  --vp-local-nav-bg-color: var(--paper);
+  background: var(--paper);
+  color: var(--ink);
+}
+
+html,
+body {
+  background: var(--paper);
+}
+
+/* ---------- Header ------------------------------------------------------- */
+
+.library .VPNavBar,
+.library .VPNavBar.has-sidebar .content-body,
+.library .VPNavBar .content-body {
+  background: var(--paper);
+}
+.library .VPNavBar .divider-line {
+  background: var(--rule);
+}
+.library .VPNavBarTitle .title {
+  font-family: var(--font-read);
+  font-size: 1.4rem;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+}
+.library .VPNavBarMenuLink {
+  font-size: 0.875rem;
+  font-weight: 400;
+  color: var(--ink-2);
+}
+.library .VPNavBarMenuLink.active,
+.library .VPNavBarMenuLink:hover {
+  color: var(--link);
+}
+.library .VPNavBarSearch .DocSearch,
+.library .VPNavBarSearchButton {
+  --vp-c-bg-alt: transparent;
+}
+.library .VPNavBarSearchButton {
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+}
+
+/* ---------- Sidebar and outline ----------------------------------------- */
+
+.library .VPSidebar {
+  background: var(--paper);
+  border-right: 1px solid var(--rule);
+}
+.library .VPSidebarItem.level-0 > .item > .text,
+.library .VPSidebarItem.level-0 > .item > .text {
+  font-family: var(--font-read);
+  font-size: 1.2rem;
+  font-weight: 560;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+.library .VPSidebarItem.level-1 > .item > .link > .text {
+  font-size: 0.875rem;
+  font-weight: 400;
+  line-height: 1.45;
+  color: var(--ink-2);
+}
+.library .VPSidebarItem .link:hover > .text {
+  color: var(--ink);
+}
+.library .VPSidebarItem.is-active > .item > .link > .text {
+  color: var(--accent);
+  font-weight: 500;
+}
+.library .VPSidebarItem.is-active > .item > .indicator,
+.library .VPDocAsideOutline .outline-marker {
+  background: var(--accent);
+}
+
+.library .VPDocAsideOutline .outline-title {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+.library .VPDocAsideOutline .outline-link {
+  white-space: normal;
+  line-height: 1.4;
+  padding-block: 3px;
+  font-size: 0.8125rem;
+  font-weight: 400;
+  color: var(--ink-2);
+}
+.library .VPDocAsideOutline .outline-link:hover,
+.library .VPDocAsideOutline .outline-link.active {
+  color: var(--accent);
+}
+
+.library .VPLocalNav {
+  background: var(--paper);
+  border-bottom: 1px solid var(--rule);
+}
+
+/* ---------- Note reading column ----------------------------------------- */
+
+.library .VPDoc .content-container,
+.library .VPDoc.has-aside .content-container {
+  max-width: var(--measure);
+}
+
+.library .vp-doc {
+  font-family: var(--font-read);
+  font-size: 1.1875rem;
+  line-height: 1.7;
+  color: var(--ink);
+  font-optical-sizing: auto;
+  text-rendering: optimizeLegibility;
+}
+.library .vp-doc p {
+  margin: 1.05em 0;
+  line-height: 1.7;
+}
+.library .vp-doc li {
+  line-height: 1.65;
+}
+.library .vp-doc li + li {
+  margin-top: 0.35em;
+}
+.library .vp-doc ul,
+.library .vp-doc ol {
+  margin: 1.1em 0;
+}
+
+.library .vp-doc h1,
+.library .vp-doc h2,
+.library .vp-doc h3,
+.library .vp-doc h4 {
+  font-family: var(--font-read);
+  color: var(--ink);
+  font-optical-sizing: auto;
+}
+.library .vp-doc h1 {
+  margin: 0 0 1.6rem;
+  font-size: clamp(2.2rem, 5vw, 3rem);
+  font-weight: 450;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+}
+.library .vp-doc h2 {
+  margin: 3.4rem 0 1.1rem;
+  padding-top: 1.7rem;
+  border-top: 1px solid var(--rule);
+  font-size: 1.9rem;
+  font-weight: 480;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+}
+.library .vp-doc h3 {
+  margin: 2.6rem 0 0.7rem;
+  font-size: 1.4rem;
+  font-weight: 560;
+  line-height: 1.25;
+  letter-spacing: -0.008em;
+}
+.library .vp-doc h4 {
+  margin: 2rem 0 0.4rem;
+  font-size: 1.1875rem;
+  font-style: italic;
+  font-weight: 560;
+  line-height: 1.3;
+}
+.library .vp-doc .header-anchor {
+  color: var(--link);
+}
+
+.library .vp-doc a:not(.header-anchor) {
+  color: var(--link);
+  font-weight: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  text-decoration-color: color-mix(in srgb, var(--link) 40%, transparent);
+}
+.library .vp-doc a:not(.header-anchor):hover {
+  text-decoration-color: currentColor;
+}
+
+.library .vp-doc hr {
+  border: 0;
+  border-top: 1px solid var(--rule);
+  margin: 2.5rem 0;
+}
+
+.library .vp-doc blockquote {
+  margin: 1.8rem 0;
+  padding: 0 0 0 1.1rem;
+  border-left: 2px solid var(--rule);
+  color: var(--ink-2);
+}
+
+/* Callouts */
+.library .vp-doc .custom-block {
+  margin: 1.8rem 0;
+  padding: 0.2rem 0 0.2rem 1.1rem;
+  border: 0;
+  border-left: 2px solid var(--accent);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+}
+.library .vp-doc .custom-block .custom-block-title {
+  margin: 0 0 0.3rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.library .vp-doc .custom-block p {
+  margin: 0.4rem 0;
+}
+
+/* Tables: ruled, no fills */
+.library .vp-doc table {
+  display: block;
+  width: max-content;
+  max-width: 100%;
+  margin: 1.8rem 0;
+  overflow-x: auto;
+  border-collapse: collapse;
+  font-family: var(--font-ui);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+.library .vp-doc tr,
+.library .vp-doc tr:nth-child(2n) {
+  background: transparent;
+  border: 0;
+}
+.library .vp-doc th {
+  padding: 0.55rem 1.2rem 0.55rem 0;
+  border: 0;
+  border-bottom: 1px solid var(--ink);
+  background: transparent;
+  font-weight: 600;
+  text-align: left;
+  color: var(--ink);
+}
+.library .vp-doc td {
+  padding: 0.55rem 1.2rem 0.55rem 0;
+  border: 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+/* Code */
+.library .vp-doc :not(pre, h1, h2, h3, h4, h5, h6) > code {
+  padding: 0.1em 0.35em;
+  border-radius: 2px;
+  background: var(--paper-2);
+  color: var(--ink);
+  font-size: 0.82em;
+}
+.library .vp-doc div[class*="language-"] {
+  margin: 1.8rem 0;
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  background: var(--paper-2);
+}
+.library .vp-doc [class*="language-"] code {
+  font-size: 0.84rem;
+  line-height: 1.65;
+}
+.library .vp-doc [class*="language-"] > span.lang {
+  font-family: var(--font-mono);
+  color: var(--ink-2);
+}
+
+/* Figures keep their intrinsic ratio and never exceed the column. The source
+   images have light backgrounds, so a hairline frame separates them from the
+   paper (more so in dark mode, where they are slightly dimmed). */
+.library .vp-doc img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 1.8rem 0;
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+}
+.dark .library .vp-doc img {
+  filter: brightness(0.88);
+}
+
+/* A scrolling equation that has keyboard focus shows the collection colour. */
+.library .vp-doc .katex-display:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+/* Key results (\boxed) take the collection colour. */
+.library .vp-doc .katex .fbox {
+  border-color: var(--accent);
+}
+
+/* ---------- Previous and next ------------------------------------------- */
+
+.library .VPDocFooter {
+  margin-top: 4rem;
+  border-top: 0;
+  padding-top: 0;
+}
+.library .VPDocFooter .prev-next {
+  border-top: 1px solid var(--ink);
+  padding-top: 0;
+}
+.library .VPDocFooter .pager-link {
+  padding: 1.1rem 0 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.library .VPDocFooter .pager-link .desc {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+.library .VPDocFooter .pager-link .title {
+  margin-top: 0.2rem;
+  font-family: var(--font-read);
+  font-size: 1.3rem;
+  font-weight: 450;
+  line-height: 1.25;
+  color: var(--ink);
+}
+.library .VPDocFooter .pager-link:hover .title {
+  color: var(--accent);
+}
+
+.library .VPFooter {
+  background: var(--paper);
+  border-top: 1px solid var(--rule);
+}
+.library .VPFooter .message,
+.library .VPFooter .copyright {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.02em;
+  color: var(--ink-2);
+}
+
+/* ---------- Landing ------------------------------------------------------ */
+
+/* Titles only: subject, area, collection. A collection link opens its first
+   note, where the sidebar lists the rest. The h1 is for screen readers. */
+.library .VPContent:has(.Landing) {
+  background: linear-gradient(to bottom, var(--paper-2), var(--paper) 420px);
+}
+.Landing {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: clamp(2.5rem, 8vw, 5rem) 1.5rem 4rem;
+}
+.Landing h1 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.Landing .filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  margin-bottom: 2rem;
+}
+.Landing .filter button {
+  padding: 0.2rem 0;
+  border: 0;
+  border-bottom: 1px solid transparent;
+  background: none;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  cursor: pointer;
+}
+.Landing .filter button:hover {
+  color: var(--ink);
+}
+.Landing .filter button[aria-pressed="true"] {
+  color: var(--link);
+  border-bottom-color: var(--link);
+}
+.Landing .filter button:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: 3px;
+}
+.Landing section + section {
+  margin-top: 3rem;
+}
+.Landing h2 {
+  margin: 0;
+  font-family: var(--font-read);
+  font-size: clamp(1.6rem, 4vw, 2.1rem);
+  font-weight: 400;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+.Landing .area h3 {
+  margin: 1.4rem 0 0.35rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 400;
+  letter-spacing: 0.1em;
+  line-height: 1.4;
+  text-transform: uppercase;
+  color: var(--link);
+}
+.Landing ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.Landing li {
+  margin: 0;
+  border-top: 1px solid var(--rule);
+}
+.Landing li:last-child {
+  border-bottom: 1px solid var(--rule);
+}
+.Landing li a {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.7rem 0;
+  font-family: var(--font-read);
+  font-size: 1.25rem;
+  line-height: 1.35;
+  color: var(--ink);
+  text-decoration: none;
+  transition: color 0.15s;
+}
+.Landing li a::after {
+  content: "\2192";
+  color: var(--link);
+  opacity: 0;
+  transform: translateX(-6px);
+  transition:
+    opacity 0.15s,
+    transform 0.15s;
+}
+.Landing li a:hover,
+.Landing li a:focus-visible {
+  color: var(--link);
+}
+.Landing li a:hover::after,
+.Landing li a:focus-visible::after {
+  opacity: 1;
+  transform: none;
+}
+
+@media (max-width: 640px) {
+  .Landing li a::after {
+    opacity: 1;
+    transform: none;
+  }
+  .library .vp-doc {
+    font-size: 1.125rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .Landing li a,
+  .Landing li a::after {
+    transition: none;
+  }
+}
+
+/* Quiet labels use the muted tone, as small mono captions do on the portfolio. */
+.library .VPDocAsideOutline .outline-title,
+.library .VPFooter .message,
+.library .VPFooter .copyright,
+.library .VPDocFooter .pager-link .desc {
+  color: var(--muted);
+}
+.library .VPFooter a {
+  color: var(--link);
+}
+/* An empty doc footer (pages without prev/next links) would otherwise be an
+   empty contentinfo landmark. */
+.library .VPDocFooter:empty {
+  display: none;
+}
+
+/* Theme toggle: a round button with a moon (light) or sun (dark), the same
+   glyphs and proportions as the portfolio header. */
+.library .VPSwitchAppearance {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 1px solid var(--rule);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink-2);
+}
+.library .VPSwitchAppearance:hover {
+  background: var(--paper-2);
+  border-color: var(--muted);
+}
+.library .VPSwitchAppearance .check {
+  position: static;
+  display: grid;
+  width: auto;
+  height: auto;
+  background: transparent;
+  box-shadow: none;
+  /* VitePress slides the knob in dark mode; keep the glyph centred. */
+  transform: none !important;
+}
+.library .VPSwitchAppearance .icon {
+  position: relative;
+  width: 17px;
+  height: 17px;
+}
+.library .VPSwitchAppearance .sun,
+.library .VPSwitchAppearance .moon {
+  position: absolute;
+  inset: 0;
+  width: 17px;
+  height: 17px;
+  opacity: 1;
+  background-color: currentColor;
+  mask-size: contain;
+  -webkit-mask-size: contain;
+  mask-repeat: no-repeat;
+  -webkit-mask-repeat: no-repeat;
+  mask-position: center;
+  -webkit-mask-position: center;
+}
+.library .VPSwitchAppearance .moon {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M20%2015.2A8.5%208.5%200%200%201%208.8%204a8.5%208.5%200%201%200%2011.2%2011.2Z%22%2F%3E%3C%2Fsvg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M20%2015.2A8.5%208.5%200%200%201%208.8%204a8.5%208.5%200%201%200%2011.2%2011.2Z%22%2F%3E%3C%2Fsvg%3E");
+}
+.library .VPSwitchAppearance .sun {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%223.5%22%2F%3E%3Cpath%20d%3D%22M12%202v2.2M12%2019.8V22M4.9%204.9l1.6%201.6M17.5%2017.5l1.6%201.6M2%2012h2.2M19.8%2012H22M4.9%2019.1l1.6-1.6M17.5%206.5l1.6-1.6%22%2F%3E%3C%2Fsvg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%223.5%22%2F%3E%3Cpath%20d%3D%22M12%202v2.2M12%2019.8V22M4.9%204.9l1.6%201.6M17.5%2017.5l1.6%201.6M2%2012h2.2M19.8%2012H22M4.9%2019.1l1.6-1.6M17.5%206.5l1.6-1.6%22%2F%3E%3C%2Fsvg%3E");
+  display: none;
+}
+.dark .library .VPSwitchAppearance .sun,
+.library.dark .VPSwitchAppearance .sun,
+.dark .VPSwitchAppearance .sun {
+  display: block;
+}
+.dark .VPSwitchAppearance .moon {
+  display: none;
+}
