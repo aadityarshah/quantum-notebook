@@ -28,6 +28,9 @@ export default defineConfig({
     "An open library of academic notes: structured explanations, definitions, derivations and worked examples.",
   base,
   cleanUrls: true,
+  head: [
+    ["link", { rel: "icon", type: "image/svg+xml", href: `${base}icon.svg` }],
+  ],
   // sync-docs assembles the site source (landing page, notes, assets) here.
   srcDir: "content",
   markdown: {
@@ -42,6 +45,7 @@ export default defineConfig({
     if (m) throw new Error(`KaTeX error in ${id}: ${m[1]}`);
   },
   themeConfig: {
+    logo: { src: "/icon.svg", alt: "" },
     siteTitle: "Library",
     sidebar: Object.fromEntries(
       collections.map((c) => [

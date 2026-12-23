@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <rect x="0.5" y="0.5" width="31" height="31" rx="7.5" fill="#eef4ff" stroke="#c3d5f8"/>
+  <!-- An open book in fine line. -->
+  <path fill="#d7e5fd" d="M16 11c-2.4-1.9-5.6-2.3-9-1.6v12.8c3.4-.7 6.6-.3 9 1.6 2.4-1.9 5.6-2.3 9-1.6V9.4c-3.4-.7-6.6-.3-9 1.6z"/>
+  <path fill="none" stroke="#1e47a8" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round" d="M16 11c-2.4-1.9-5.6-2.3-9-1.6v12.8c3.4-.7 6.6-.3 9 1.6 2.4-1.9 5.6-2.3 9-1.6V9.4c-3.4-.7-6.6-.3-9 1.6zm0 0v12.8"/>
+</svg>

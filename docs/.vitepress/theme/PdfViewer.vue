@@ -29,7 +29,7 @@ const searchBox = ref<HTMLInputElement>();
 const status = ref<"loading" | "ready" | "missing">("loading");
 const page = ref(1);
 const pages = ref(0);
-const scale = ref("page-width");
+const scale = ref("1");
 const percent = ref(100);
 const outline = ref<OutlineItem[]>([]);
 const showOutline = ref(false);
@@ -74,6 +74,8 @@ onMounted(async () => {
   };
 
   eventBus.on("pagesinit", () => {
+    // 100%, unless a full-size A4 page (794px) would not fit, as on a phone.
+    if (container.value!.clientWidth < 810) scale.value = "page-width";
     pdfViewer.currentScaleValue = scale.value;
     status.value = "ready";
   });
@@ -239,11 +241,80 @@ function keys(event: KeyboardEvent) {
   }
 }
 
+/**
+ * Pinch to zoom the pages rather than the whole site. A trackpad pinch arrives
+ * as a wheel event with Ctrl set (gesture events in Safari), and a phone sends
+ * two touches. PDF.js rounds the scale to two decimals, so small steps are
+ * held until they add up to one.
+ */
+let held = 1;
+function pinch(factor: number, x: number, y: number) {
+  const pdf = viewer.value;
+  if (!pdf) return;
+  held *= factor;
+  const now = pdf.currentScale;
+  const next = Math.min(Math.max(now * held, 0.25), 6);
+  if (Math.round(next * 100) === Math.round(now * 100)) return;
+  pdf.updateScale({
+    scaleFactor: next / now,
+    origin: [x, y],
+    drawingDelay: 300,
+  });
+  scale.value = "custom";
+  held = 1;
+}
+
+function wheel(event: WheelEvent) {
+  if (!event.ctrlKey) return;
+  event.preventDefault();
+  // Cap each step, so one notch of a mouse wheel does not leap.
+  const delta = Math.min(Math.max(event.deltaY, -25), 25);
+  pinch(Math.exp(-delta / 100), event.clientX, event.clientY);
+}
+
+let spread = 0;
+function touch(event: TouchEvent) {
+  if (event.touches.length !== 2) {
+    spread = 0;
+    return;
+  }
+  event.preventDefault();
+  const [a, b] = [event.touches[0], event.touches[1]];
+  const distance = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+  if (spread) {
+    pinch(
+      distance / spread,
+      (a.clientX + b.clientX) / 2,
+      (a.clientY + b.clientY) / 2,
+    );
+  }
+  spread = distance;
+}
+
+let gestureScale = 1;
+function gesture(event: any) {
+  event.preventDefault();
+  // On iPhone and iPad the touch events above already handle the pinch.
+  if (!spread && event.type === "gesturechange") {
+    pinch(event.scale / gestureScale, event.clientX, event.clientY);
+  }
+  gestureScale = event.scale;
+}
+
 let resize: ResizeObserver | undefined;
 onMounted(() => {
   window.addEventListener("keydown", keys);
   resize = new ResizeObserver(fit);
   if (container.value) resize.observe(container.value);
+
+  const el = container.value!;
+  const active = { passive: false };
+  el.addEventListener("wheel", wheel, active);
+  for (const type of ["touchstart", "touchmove", "touchend", "touchcancel"]) {
+    el.addEventListener(type, touch as EventListener, active);
+  }
+  el.addEventListener("gesturestart", gesture);
+  el.addEventListener("gesturechange", gesture);
 });
 onBeforeUnmount(() => {
   window.removeEventListener("keydown", keys);
@@ -315,9 +386,13 @@ onBeforeUnmount(() => {
       <div class="Pdf-group">
         <button type="button" aria-label="Zoom out" @click="zoom(-1)">−</button>
         <select v-model="scale" aria-label="Zoom" @change="fit">
+          <option value="1">100%</option>
           <option value="page-width">Fit width</option>
           <option value="page-fit">Fit page</option>
-          <option value="custom">{{ percent }}%</option>
+          <!-- Listed only while in use, so 100% is not offered twice. -->
+          <option v-if="scale === 'custom'" value="custom">
+            {{ percent }}%
+          </option>
         </select>
         <button type="button" aria-label="Zoom in" @click="zoom(1)">+</button>
       </div>
@@ -523,6 +598,8 @@ onBeforeUnmount(() => {
   position: absolute;
   inset: 0;
   overflow: auto;
+  /* One finger scrolls; two are handled by the viewer. */
+  touch-action: pan-x pan-y;
   background: var(--vp-c-bg-alt);
 }
 .Pdf-note {

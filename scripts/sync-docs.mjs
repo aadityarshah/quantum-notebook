@@ -25,6 +25,9 @@ await cp("notes", "docs/content", {
 // One page per collection with all its notes, for saving as a PDF.
 await writePrintPages("notes", "docs/content");
 
+// Files served as they are, such as the site icon.
+await cp("docs/public", "docs/content/public", { recursive: true });
+
 // Typeset collection PDFs, if `npm run pdf` has built them.
 if (existsSync("pdf")) {
   await cp("pdf", "docs/content/public/pdf", { recursive: true });
