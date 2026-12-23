@@ -16,9 +16,10 @@ import {
 } from "node:fs";
 import { basename, extname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { readBib } from "../../docs/.vitepress/bibliography.mjs";
 import { readCollections } from "../../docs/.vitepress/collections.mjs";
 import { writePrintPages } from "../print-pages.mjs";
-import { toBook } from "./markdown.mjs";
+import { toBook, unwrapHeadings } from "./markdown.mjs";
 
 const AUTHOR = "Aaditya Shah";
 
@@ -64,7 +65,7 @@ function build(collection) {
     else copyFileSync(from, join(work, file));
     return file;
   };
-  const { markdown, warnings } = toBook(notes, image);
+  const { markdown, warnings } = toBook(notes, image, readBib(folder));
   writeFileSync(join(work, "book.md"), markdown);
 
   const date = new Date().toLocaleDateString("en-GB", {
@@ -107,6 +108,9 @@ function build(collection) {
     ],
     { stdio: "inherit" },
   );
+
+  const tex = join(work, "book.tex");
+  writeFileSync(tex, unwrapHeadings(readFileSync(tex, "utf8")));
 
   const log = () => readFileSync(join(work, "book.log"), "utf8");
   try {
@@ -180,7 +184,7 @@ spawn(
 const changed = new Set();
 let timer;
 watch("notes", { recursive: true }, (_, file) => {
-  if (!file?.endsWith(".md")) return;
+  if (!/\.(md|bib)$/.test(file ?? "")) return;
   changed.add(file.replaceAll("\\", "/"));
   clearTimeout(timer);
   timer = setTimeout(async () => {

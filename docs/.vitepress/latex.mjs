@@ -5,7 +5,7 @@
  *   ...
  *   \end{definition}
  *
- *   \ref{def:hilbert}  \cref{def:hilbert}  \eqref{eq:norm}
+ *   \ref{def:hilbert}  \cref{def:hilbert}  \eqref{eq:norm}  \cite{key}
  *
  * The PDF hands these to LaTeX. This module numbers them the same way for the
  * site: a chapter is a note's position in its collection, statements share one
@@ -13,6 +13,7 @@
  */
 import { readdirSync, readFileSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
+import { describe, readBib } from "./bibliography.mjs";
 
 export const environments = {
   theorem: "Theorem",
@@ -33,6 +34,8 @@ export const statementLine = new RegExp(
   "gm",
 );
 export const reference = /\\(ref|cref|eqref)\{([^}]+)\}/g;
+export const citation = /\\cite\{([^}]+)\}/g;
+const keysOf = (list) => list.split(",").map((key) => key.trim());
 
 /**
  * Splits Markdown into code, display math and everything else. Inline math stays
@@ -53,8 +56,12 @@ export function mapSegments(source, handlers) {
     .join("");
 }
 
-/** `notes` is [{ slug, source }] in book order. */
-export function indexNotes(notes) {
+/**
+ * `notes` is [{ slug, source }] in book order and `bib` the collection's parsed
+ * references. Works are numbered in the order they are first cited.
+ */
+export function indexNotes(notes, bib = new Map()) {
+  const cited = new Map();
   const labels = new Map();
   const problems = [];
   const used = [];
@@ -74,6 +81,13 @@ export function indexNotes(notes) {
     mapSegments(source.replace(/\r\n/g, "\n"), {
       text(part) {
         uses(part);
+        for (const [, list] of part.matchAll(citation)) {
+          for (const key of keysOf(list)) {
+            if (!bib.has(key))
+              problems.push(`${slug}: references.bib has no entry "${key}"`);
+            else if (!cited.has(key)) cited.set(key, cited.size + 1);
+          }
+        }
         for (const [, edge, env, , label] of part.matchAll(statementLine)) {
           if (edge !== "begin" || env === "proof") continue;
           const n = number("statement");
@@ -95,14 +109,41 @@ export function indexNotes(notes) {
   for (const { slug, label } of used)
     if (!labels.has(label))
       problems.push(`${slug}: nothing is labelled "${label}"`);
-  return { labels, problems };
+  return { labels, problems, bib, cited };
+}
+
+/** A numbered reference list for the given keys, as site Markdown. */
+export function referenceList(keys, { bib, cited }) {
+  const rows = keys
+    .filter((key) => cited.has(key))
+    .sort((a, b) => cited.get(a) - cited.get(b))
+    .map((key) => {
+      const { text, url } = describe(bib.get(key), (s) => `<em>${s}</em>`);
+      const plain = text.replace(/\\([&%#_])/g, "$1").replace(/[{}]/g, "");
+      const link = url ? ` <a href="${url}">Link</a>` : "";
+      return `<li id="ref-${key}" value="${cited.get(key)}">${plain}${link}</li>`;
+    });
+  return rows.length
+    ? `\n\n<div class="bibliography">\n<p><strong>References</strong></p>\n<ol>\n${rows.join("\n")}\n</ol>\n</div>\n`
+    : "";
 }
 
 /**
  * Markdown for the site. `chapter` is the note's position in its collection and
- * `href(entry, label)` the link to a labelled item.
+ * `href(entry, label)` the link to a labelled item. The works the note cites are
+ * listed at its end unless `list` is false.
  */
-export function toWeb(source, chapter, { labels }, href) {
+export function toWeb(source, chapter, index, href, { list = true } = {}) {
+  const { labels, cited } = index;
+  const keys = new Set();
+  const cite = (_, names) => {
+    const numbers = keysOf(names).map((key) => {
+      if (!cited.has(key)) return "**??**";
+      keys.add(key);
+      return `<a href="#ref-${key}">${cited.get(key)}</a>`;
+    });
+    return `[${numbers.join(", ")}]`;
+  };
   const link = (_, command, label) => {
     const entry = labels.get(label);
     if (!entry) return "**??**";
@@ -118,7 +159,7 @@ export function toWeb(source, chapter, { labels }, href) {
   // Statements are numbered by position, so count them as they are replaced.
   let statements = 0;
   let equations = 0;
-  return mapSegments(source.replace(/\r\n/g, "\n"), {
+  const body = mapSegments(source.replace(/\r\n/g, "\n"), {
     text: (part) =>
       part
         .replace(statementLine, (_, edge, env, title, label) => {
@@ -130,7 +171,8 @@ export function toWeb(source, chapter, { labels }, href) {
             : `**${environments[env]} ${chapter}.${++statements}**${title ? ` (${title})` : ""}.`;
           return `<div class="statement statement-${env}"${id}>\n\n${heading}\n`;
         })
-        .replace(reference, link),
+        .replace(reference, link)
+        .replace(citation, cite),
     display(part) {
       const number = `${chapter}.${++equations}`;
       let anchors = "";
@@ -146,6 +188,7 @@ export function toWeb(source, chapter, { labels }, href) {
       return anchors ? `${anchors}\n\n${math}` : math;
     },
   });
+  return list ? body + referenceList([...keys], index) : body;
 }
 
 /** Markdown-it rule that numbers a note's statements as it is rendered. */
@@ -166,7 +209,7 @@ export function configureLatex(md, notesDir) {
     state.src = toWeb(
       state.src,
       notes.findIndex((n) => n.slug === slug) + 1,
-      indexNotes(notes),
+      indexNotes(notes, readBib(folder)),
       (entry, label) =>
         entry.slug === slug ? `#${label}` : `./${entry.slug}.md#${label}`,
     );

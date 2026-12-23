@@ -1,10 +1,13 @@
 /** Turn the notes of one collection into the Markdown that Pandoc typesets. */
+import { describe } from "../../docs/.vitepress/bibliography.mjs";
 import {
+  citation,
   indexNotes,
   mapSegments,
   reference,
   statementLine,
 } from "../../docs/.vitepress/latex.mjs";
+import { texToPlainText } from "../../docs/.vitepress/math.mjs";
 import { circuits } from "./circuits.mjs";
 
 /** The heading anchors VitePress generates, so one link works in both. */
@@ -20,6 +23,58 @@ const anchor = (text) =>
 const raw = (tex) => `\n\`\`\`{=latex}\n${tex}\n\`\`\`\n`;
 const statement = (title, body) =>
   `${raw(`\\begin{statement}{${title}}`)}\n${body}${raw("\\end{statement}")}`;
+
+/** The index just past the brace group that opens at `start`. */
+function groupEnd(tex, start) {
+  let depth = 0;
+  for (let i = start; i < tex.length; i++) {
+    if (tex[i] === "\\") i++;
+    else if (tex[i] === "{") depth++;
+    else if (tex[i] === "}" && --depth === 0) return i + 1;
+  }
+  return tex.length;
+}
+
+/**
+ * Pandoc wraps a heading that has raw LaTeX in a second \texorpdfstring whose
+ * bookmark text leaves that LaTeX out. Drop the outer one, keeping ours.
+ */
+export function unwrapHeadings(tex) {
+  const heading =
+    /\\(?:chapter|section|subsection|subsubsection|paragraph)\*?\{(?=\\texorpdfstring\{)/g;
+  let out = "";
+  let done = 0;
+  for (const match of tex.matchAll(heading)) {
+    const at = match.index + match[0].length;
+    const first = at + "\\texorpdfstring".length;
+    const middle = groupEnd(tex, first);
+    const end = groupEnd(tex, middle);
+    const rich = tex.slice(first + 1, middle - 1);
+    if (!rich.includes("\\texorpdfstring")) continue;
+    out += tex.slice(done, at) + rich;
+    done = end;
+  }
+  return out + tex.slice(done);
+}
+
+/** The cited works, numbered as on the site, as a closing chapter. */
+function bibliography({ bib, cited }) {
+  if (!cited.size) return "";
+  const items = [...cited.keys()].map((key) => {
+    const { text, url } = describe(bib.get(key), (s) => `\\emph{${s}}`);
+    const escaped = text.replace(/(?<!\\)([&%#])/g, "\\$1");
+    return `\\bibitem{${key}} ${escaped}${url ? ` \\url{${url}}` : ""}`;
+  });
+  return `\n\n${raw(
+    [
+      "\\cleardoublepage\\phantomsection",
+      "\\addcontentsline{toc}{chapter}{Bibliography}",
+      `\\begin{thebibliography}{${cited.size}}`,
+      ...items,
+      "\\end{thebibliography}",
+    ].join("\n"),
+  )}`;
+}
 
 /** Applies `change` to every line outside fenced code blocks. */
 function outsideFences(source, change) {
@@ -37,8 +92,8 @@ function outsideFences(source, change) {
  * `notes` is [{ slug, source }]. Returns the combined Markdown and a list of
  * warnings for links that point nowhere.
  */
-export function toBook(notes, image) {
-  const index = indexNotes(notes);
+export function toBook(notes, image, bib) {
+  const index = indexNotes(notes, bib);
   const ids = new Set();
   const links = [];
 
@@ -61,7 +116,14 @@ export function toBook(notes, image) {
       chapter = false;
       const extra = heading[2] === "References" ? " .unnumbered" : "";
       // The book numbers headings itself, so drop a hand-typed "1. ".
-      const text = heading[2].replace(/^\d+\.\s+/, "");
+      // PDF bookmarks cannot typeset math, so give them a plain-text form.
+      const text = heading[2]
+        .replace(/^\d+\.\s+/, "")
+        .replace(
+          /\$([^$]+)\$/g,
+          (_, tex) =>
+            `\`\\texorpdfstring{$${tex}$}{${texToPlainText(tex)}}\`{=latex}`,
+        );
       return `${heading[1]} ${text} {${attributes}${extra}}`;
     });
 
@@ -93,7 +155,11 @@ export function toBook(notes, image) {
                 ? `\\hyperref[${label}]{${name}~\\ref*{${label}}}`
                 : `\\${command === "cref" ? "ref" : command}{${label}}`;
             return `\`${tex}\`{=latex}`;
-          }),
+          })
+          .replace(
+            citation,
+            (_, keys) => `\`\\cite{${keys.replace(/\s/g, "")}}\`{=latex}`,
+          ),
     });
 
     // Blank lines inside display math would end the paragraph in LaTeX.
@@ -135,5 +201,8 @@ export function toBook(notes, image) {
     .filter(({ id }) => !ids.has(id))
     .map(({ from, id }) => `${from}: no heading matches the link "${id}"`)
     .concat(index.problems);
-  return { markdown: parts.join("\n\n"), warnings };
+  return {
+    markdown: parts.join("\n\n") + bibliography(index),
+    warnings,
+  };
 }

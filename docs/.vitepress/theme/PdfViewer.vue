@@ -10,6 +10,7 @@ import {
   shallowRef,
   watch,
 } from "vue";
+import { titleKey } from "../title-key.mjs";
 import workerUrl from "pdfjs-dist/legacy/build/pdf.worker.min.mjs?url";
 import "pdfjs-dist/legacy/web/pdf_viewer.css";
 
@@ -169,6 +170,13 @@ watch([current, showOutline], async () => {
     entry.offsetTop + entry.offsetHeight > list.scrollTop + list.clientHeight;
   if (above || below) list.scrollTop = entry.offsetTop - list.clientHeight / 3;
 });
+
+/** A contents entry with its math typeset, or null to show it as it is. */
+function typeset(title: string) {
+  const [, number = "", text] = /^([\d.]+\s+)?(.*)$/s.exec(title)!;
+  const html = frontmatter.value.mathTitles?.[titleKey(text)];
+  return html ? number + html : null;
+}
 
 function goToPage(value: number) {
   if (!viewer.value || !value) return;
@@ -451,7 +459,8 @@ onBeforeUnmount(() => {
           :aria-current="i === current ? 'location' : undefined"
           @click="open(item)"
         >
-          {{ item.title }}
+          <span v-if="typeset(item.title)" v-html="typeset(item.title)"></span>
+          <template v-else>{{ item.title }}</template>
         </button>
       </nav>
       <div class="Pdf-pane">

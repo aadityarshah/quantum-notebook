@@ -646,3 +646,13 @@ body {
 .library .statement > :first-child {
   margin-bottom: 0.25rem;
 }
+
+/* Works cited with \cite. */
+.library .bibliography {
+  margin-top: 3rem;
+  border-top: 1px solid var(--vp-c-divider);
+  font-size: 0.9em;
+}
+.library .bibliography li {
+  scroll-margin-top: 6rem;
+}

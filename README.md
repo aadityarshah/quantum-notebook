@@ -4,79 +4,195 @@ This repository contains my learning notes on quantum science and technology: qu
 
 The aim is to build a clear, connected understanding of the quantum world and the technologies built around it.
 
-The Library is an open collection of academic notes, published at <https://aadityarshah.github.io/library/>. It is at an early stage and the initial material is written by Aaditya Shah; corrections and contributions are welcome. Notes and original writing are licensed under CC BY 4.0 (`LICENSE-CONTENT.txt`), code under MIT (`LICENSE`). Some figures in `assets/` have unconfirmed sources; see `assets/README.md`.
+The Library is an open collection of academic notes, to be published at <https://aadityarshah.github.io/library/>. It is at an early stage and the initial material is written by Aaditya Shah; corrections and contributions are welcome. Notes and original writing are licensed under CC BY 4.0 (`LICENSE-CONTENT.txt`), code under MIT (`LICENSE`). Some figures in `assets/` have unconfirmed sources; see `assets/README.md`.
 
-## Repository Structure
+## Project Status
 
-```text
-library/
-├── .github/workflows/             # PR checks and GitHub Pages deployment
-├── .githooks/pre-push             # Local checks before pushing
-├── docs/.vitepress/               # VitePress site configuration
-├── assets/                        # Images used by the notes
-├── docs/index.md                  # Website home page
-├── notes/<subject>/<area>/<collection>/   # The notes
-├── scripts/sync-docs.mjs          # Build-time content sync
-├── package.json                   # Site and tooling commands
-└── README.md
+🚧 Under development.
+
+Currently, there are two collections, on quantum physics and on quantum computing and information. The website has search, light and dark modes and, for each collection, a typeset PDF with a viewer inside the site.
+
+## How to use?
+
+To only read the notes, open the website and pick a collection. The rest of this section is for running it on your own system and writing notes.
+
+### Setting up
+
+You will need [Node.js](https://nodejs.org) (version 22 is used on GitHub). For the PDFs, you will also need:
+
+- [Pandoc](https://pandoc.org)
+- a LaTeX distribution with LuaLaTeX and `latexmk`, such as [MiKTeX](https://miktex.org) or TeX Live, including the `quantikz` package (with MiKTeX, `latexmk` also needs Perl)
+- ImageMagick or `dwebp`, only if a note uses a WebP image
+
+Clone the repository by
+
+```bash
+git clone https://github.com/aadityarshah/quantum-notebook
 ```
 
-The `notes/` tree is the canonical source: `notes/<subject>/<area>/<collection>/`, for example `notes/quantum-science-and-technology/quantum-physics/intro-to-quantum-physics/`. VitePress builds from `docs/content/`, a build-time copy of the notes, assets and landing page that is ignored and never committed. URLs mirror the folders.
+Install the dependencies from inside the repository by
 
-The website source is the VitePress configuration in `docs/.vitepress/`, the homepage at `docs/index.md`, and the build script in `scripts/`. There is no separate frontend application—the site is generated from Markdown and configuration.
-
-The sidebar is generated from the numbered filenames, so adding a new note such as `05-new-topic.md` automatically places it in the right order. A new collection is a new folder with numbered notes and an `index.md` containing only metadata (`title`, `subject`, `area` and an optional `order`); `subject` and `area` must match the folder names above it. The landing page lists subjects, areas and collections automatically, and gains a subject filter once there is more than one subject. Images are referenced relative to the note, e.g. `../../../../assets/figure.png`. Run `npm run sync` to refresh the local VitePress content manually; `npm run dev` and `npm run build` run it automatically.
-
-## PDFs
-
-Each collection is also typeset as a book, with a contents page, numbered
-equations and clickable references. This needs [Pandoc](https://pandoc.org),
-LaTeX with `latexmk` (MiKTeX or TeX Live) and, for WebP images, ImageMagick or
-`dwebp`.
-
-```sh
-npm run write   # dev server; saving a note rebuilds its collection's PDF
-npm run pdf     # build every PDF into pdf/
+```bash
+npm ci
 ```
 
-The deploy workflow builds the PDFs. "Read as PDF" under the sidebar opens one
-in the site's viewer (PDF.js), with contents, search, zoom, printing and
-download. Without a PDF the link opens a page to print from the browser.
+Then start writing by
 
-To refer to another part of a collection, link to its heading:
-`[text](./05-mathematical-formalism.md#generalized-ehrenfest-theorem)`, or
-`[text](#a-heading-in-this-note)`. The PDF adds the section and page number.
+```bash
+npm run write
+```
 
-Definitions, theorems and equations are written as in LaTeX and numbered on
-both the site and the PDF:
+This builds the PDFs, starts the website on your system (the address is printed in the terminal, usually `http://localhost:5173`) and rebuilds a collection's PDF every time you save one of its notes. Press `Ctrl+C` to stop it. If you do not want the PDFs, use `npm run dev` instead, which needs only Node.js.
+
+Restart either command after adding a new note or collection. With `npm run dev`, restart it after editing a note too.
+
+### All commands
+
+| Command                        | What it does                                                      |
+| ------------------------------ | ----------------------------------------------------------------- |
+| `npm run write`                | Website, with the PDF rebuilt on every save                       |
+| `npm run dev`                  | Website only                                                      |
+| `npm run pdf`                  | Builds every PDF into `pdf/`                                      |
+| `npm run pdf -- <folder name>` | Builds the PDF of one collection, e.g. `intro-to-quantum-physics` |
+| `npm run build`                | Builds the website for publishing                                 |
+| `npm run preview`              | Serves the built website                                          |
+| `npm run check`                | Runs formatting, Markdown, math and build checks                  |
+| `npm run format`               | Fixes formatting                                                  |
+
+`npm run dev` and `npm run build` do not rebuild PDFs. They use whatever is already in `pdf/`.
+
+## Writing notes
+
+The notes live in `notes/<subject>/<area>/<collection>/`, for example `notes/quantum-science-and-technology/quantum-physics/intro-to-quantum-physics/`. This tree is the only place where notes should be edited. URLs mirror the folders.
+
+### Adding a note
+
+Add a Markdown file with a number at the start of its name, such as `08-new-topic.md`, and begin it with a `#` title. The number decides its place in the sidebar and its chapter number in the PDF. Headings need not be numbered by hand, as the PDF numbers them itself.
+
+Math is written in LaTeX, using `$...$` inside a line and `$$...$$` on its own lines. Images are kept in `assets/` and referred to relative to the note:
+
+```html
+<img
+  src="../../../../assets/figure.png"
+  alt="What the figure shows"
+  width="390"
+/>
+```
+
+### Adding a collection
+
+Create a new folder for it with numbered notes and an `index.md` containing only the following:
+
+```yaml
+---
+title: Introduction to Quantum Physics
+subject: Quantum Science and Technology
+area: Quantum Physics
+order: 1
+---
+```
+
+`subject` and `area` must match the names of the folders above the collection. `order` is optional. The home page lists it automatically.
+
+### Definitions, theorems and references within notes
+
+These are written as in LaTeX and numbered automatically, the same way on the website and in the PDF.
 
 ```latex
 \begin{definition}[Hilbert space]\label{def:hilbert}
 A complete inner product space.
 \end{definition}
 
-By \cref{def:hilbert}, ... and from \eqref{eq:norm}, ...
+$$
+\langle \psi | \psi \rangle = 1 \label{eq:norm}
+$$
+
+By \cref{def:hilbert} and \eqref{eq:norm}, ...
 ```
 
-The environments are `definition`, `theorem`, `lemma`, `proposition`,
-`corollary`, `postulate`, `example`, `remark` and `proof`. Put `\begin` and
-`\end` on their own lines. `\ref` gives the number, `\cref` adds the name, and
-`\eqref` refers to an equation with a `\label` inside its `$$` block.
+The environments are `definition`, `theorem`, `lemma`, `proposition`, `corollary`, `postulate`, `example`, `remark` and `proof`. It shall be noted that `\begin` and `\end` must be on their own lines.
 
-A circuit drawn in a `text` block stays plain text in the PDF until it has a
-`quantikz` version in `scripts/pdf/circuits.mjs`.
+| Command              | Shows          |
+| -------------------- | -------------- |
+| `\ref{def:hilbert}`  | 3.1            |
+| `\cref{def:hilbert}` | Definition 3.1 |
+| `\eqref{eq:norm}`    | (3.4)          |
+
+One can also link to any heading, in the same note or in another note of the collection. The PDF adds the section and page number to such links.
+
+```markdown
+[text](#a-heading-in-this-note)
+[text](./05-mathematical-formalism.md#generalized-ehrenfest-theorem)
+```
+
+### Citing works
+
+Put a `references.bib` file (ordinary BibTeX) in the collection's folder, beside its notes:
+
+```bibtex
+@book{nc2000,
+  author    = {Michael A. Nielsen and Isaac L. Chuang},
+  title     = {Quantum Computation and Quantum Information},
+  publisher = {Cambridge University Press},
+  year      = {2000}
+}
+```
+
+Then write `\cite{nc2000}`, or `\cite{key1,key2}` for more than one. Works are numbered in the order they are first cited. Each web page lists what it cites, and the PDF ends with one bibliography. Accented letters are best typed directly, as in "Schrödinger".
+
+### Circuit diagrams
+
+A circuit drawn with characters in a `text` code block is shown as it is on the website. For the PDF, add its [`quantikz`](https://ctan.org/pkg/quantikz) version to [`scripts/pdf/circuits.mjs`](./scripts/pdf/circuits.mjs), along with a small piece of the drawing by which it can be recognised. Without this it stays plain text in the PDF, and some characters may be missing.
+
+## Reading the PDF
+
+Open any note and choose "Read as PDF" below the sidebar. The viewer has a contents panel which follows your place, search, zoom (buttons or pinching), print and download. After following a reference, the back arrow (or `Alt+Left`) returns you to where you were. If no PDF has been built, the sidebar offers "Print as PDF", which prints from the browser.
+
+## If something goes wrong
+
+- **The PDF fails to build.** LaTeX is stricter than the website, so a note may display well and still fail. The terminal shows the error and the path of the full log (`.pdf-build/<collection>/book.log`).
+- **A warning says nothing is labelled, or `references.bib` has no entry.** Check the spelling of the label or key. The website shows `??` in its place.
+- **A change does not appear.** Restart the command, then reload the page.
+- **A number looks old.** If an edit changed the numbering used by another note, restart the command.
+
+## Repository Structure
+
+```text
+quantum-notebook/
+├── .github/workflows/     # Checks, PDF build and GitHub Pages deployment
+├── .githooks/pre-push     # Local checks before pushing
+├── assets/                # Images used by the notes
+├── docs/
+│   ├── .vitepress/        # Site configuration, theme and PDF viewer
+│   ├── public/            # Site icon
+│   └── index.md           # Website home page
+├── notes/                 # The notes: <subject>/<area>/<collection>/
+├── scripts/
+│   ├── pdf/               # Notes to LaTeX to PDF
+│   ├── check-math.mjs     # Validates the math
+│   ├── print-pages.mjs    # Print and PDF viewer pages
+│   └── sync-docs.mjs      # Copies notes into the site before building
+├── package.json           # Commands and dependencies
+└── README.md
+```
+
+`docs/content/`, `pdf/` and `.pdf-build/` are generated and never committed. The title page of each PDF takes its author name from [`scripts/pdf/build.mjs`](./scripts/pdf/build.mjs).
 
 ## Website and checks
 
-The notes are published as a VitePress site on GitHub Pages, served from `/<repository name>/` (the workflow sets `LIBRARY_BASE`; locally the site is at `/`). Pull requests run formatting, Markdown linting, and a full site build before they can be merged.
+The notes are published as a VitePress site on GitHub Pages, served from `/<repository name>/` (the workflow sets `LIBRARY_BASE`; locally the site is at `/`). Deployment happens on pushing to `main` and builds the PDFs as well. If a PDF fails to build there, the site is still deployed, with "Print as PDF" for that collection. Pull requests run formatting, Markdown linting, a full site build and the PDF build.
 
-To run the same checks before pushing, enable the repository hook once:
+To run the checks before every push, enable the repository hook once:
 
 ```bash
 git config core.hooksPath .githooks
 ```
 
 Contributions and corrections are welcome through pull requests.
+
+## AI Disclosure
+
+All the notes are written by me. The newer tooling of this repository (the website redesign, the PDF build, the PDF viewer, the LaTeX-style commands and citations) and the instructions for them above were implemented using Anthropic's Claude.
 
 ## References
 
