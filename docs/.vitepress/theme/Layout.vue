@@ -1,10 +1,21 @@
 <script setup lang="ts">
 import DefaultTheme from "vitepress/theme-without-fonts";
-import { useRoute } from "vitepress";
-import { nextTick, onBeforeUnmount, onMounted, watch } from "vue";
+import { useData, useRoute, withBase } from "vitepress";
+import { computed, nextTick, onBeforeUnmount, onMounted, watch } from "vue";
+import { data as collections } from "../collections.data";
 
 const { Layout } = DefaultTheme;
 const route = useRoute();
+const { page } = useData();
+
+/**
+ * The collection being read. Under the sidebar it links to the typeset PDF's
+ * reader, or to the browser print page when no PDF has been built.
+ */
+const current = computed(() => {
+  const dir = page.value.relativePath.split("/").slice(0, 3).join("/");
+  return collections.find((c) => c.dir === dir);
+});
 
 /**
  * Display equations wider than the column scroll sideways. Only those get a
@@ -38,6 +49,14 @@ watch(
 
 <template>
   <div class="library">
-    <Layout />
+    <Layout>
+      <template v-if="current" #sidebar-nav-after>
+        <a
+          class="print-link"
+          :href="withBase(`${current.link}${current.pdf ? 'pdf' : 'print'}`)"
+          >{{ current.pdf ? "Read as PDF" : "Print as PDF" }}</a
+        >
+      </template>
+    </Layout>
   </div>
 </template>

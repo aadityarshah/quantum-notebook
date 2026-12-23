@@ -72,7 +72,11 @@ for (const file of files) {
     mathCount++;
     const display = t.type === "math_block";
     try {
-      katex.renderToString(t.content, {
+      // \label and \eqref are resolved by latex.mjs before KaTeX sees them.
+      const tex = t.content
+        .replace(/\\label\{[^}]+\}/g, "")
+        .replace(/\\eqref\{[^}]+\}/g, "(0)");
+      katex.renderToString(tex, {
         ...katexOptions,
         displayMode: display,
       });

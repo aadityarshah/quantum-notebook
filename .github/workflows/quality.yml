@@ -19,3 +19,15 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run check
+      # PDFs are typeset with Pandoc and LuaLaTeX.
+      - name: Install LaTeX
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends pandoc latexmk lmodern \
+            texlive-luatex texlive-latex-recommended texlive-latex-extra \
+            texlive-fonts-recommended texlive-pictures texlive-science webp
+      - run: npm run pdf
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pdf
+          path: pdf/

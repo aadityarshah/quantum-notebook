@@ -24,6 +24,17 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      # PDFs are typeset with Pandoc and LuaLaTeX.
+      - name: Install LaTeX
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends pandoc latexmk lmodern \
+            texlive-luatex texlive-latex-recommended texlive-latex-extra \
+            texlive-fonts-recommended texlive-pictures texlive-science webp
+      # A PDF that fails to typeset must not block the site: its collection
+      # then links to the browser print page instead.
+      - run: npm run pdf
+        continue-on-error: true
       # The site is served from /<repository name>/ ("/library/" in production).
       - run: npm run build
         env:

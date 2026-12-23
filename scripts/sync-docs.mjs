@@ -1,4 +1,6 @@
+import { existsSync } from "node:fs";
 import { cp, mkdir, readdir, rm } from "node:fs/promises";
+import { writePrintPages } from "./print-pages.mjs";
 
 // notes/ holds every collection (notes/<subject>/<area>/<collection>/) and
 // assets/ is shared. VitePress builds from docs/content/, a git-ignored copy
@@ -19,6 +21,14 @@ await cp("notes", "docs/content", {
   recursive: true,
   filter: (source) => !/[\\/]index\.md$/.test(source),
 });
+
+// One page per collection with all its notes, for saving as a PDF.
+await writePrintPages("notes", "docs/content");
+
+// Typeset collection PDFs, if `npm run pdf` has built them.
+if (existsSync("pdf")) {
+  await cp("pdf", "docs/content/public/pdf", { recursive: true });
+}
 
 // Remove copies left by earlier layouts.
 await rm("docs/_notes", { recursive: true, force: true });

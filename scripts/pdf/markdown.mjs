@@ -1,0 +1,139 @@
+/** Turn the notes of one collection into the Markdown that Pandoc typesets. */
+import {
+  indexNotes,
+  mapSegments,
+  reference,
+  statementLine,
+} from "../../docs/.vitepress/latex.mjs";
+import { circuits } from "./circuits.mjs";
+
+/** The heading anchors VitePress generates, so one link works in both. */
+const anchor = (text) =>
+  text
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[\s~`!@#$%^&*()\-_+=[\]{}|\\;:"'“”‘’<>,.?/]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .replace(/^(\d)/, "_$1")
+    .toLowerCase();
+
+const raw = (tex) => `\n\`\`\`{=latex}\n${tex}\n\`\`\`\n`;
+const statement = (title, body) =>
+  `${raw(`\\begin{statement}{${title}}`)}\n${body}${raw("\\end{statement}")}`;
+
+/** Applies `change` to every line outside fenced code blocks. */
+function outsideFences(source, change) {
+  let fenced = false;
+  return source
+    .split("\n")
+    .map((line) => {
+      if (/^\s*```/.test(line)) fenced = !fenced;
+      return fenced ? line : change(line);
+    })
+    .join("\n");
+}
+
+/**
+ * `notes` is [{ slug, source }]. Returns the combined Markdown and a list of
+ * warnings for links that point nowhere.
+ */
+export function toBook(notes, image) {
+  const index = indexNotes(notes);
+  const ids = new Set();
+  const links = [];
+
+  const parts = notes.map(({ slug, source }) => {
+    let s = source.replace(/\r\n/g, "\n").replace(/^---\n[\s\S]*?\n---\n/, "");
+
+    // Give every heading an id that is unique across the whole book.
+    const seen = new Map();
+    let chapter = true;
+    s = outsideFences(s, (line) => {
+      const heading = line.match(/^(#{1,6})\s+(.+?)\s*$/);
+      if (!heading) return line;
+      const base = anchor(heading[2]);
+      const n = seen.get(base) ?? 0;
+      seen.set(base, n + 1);
+      const id = `${slug}--${n ? `${base}-${n}` : base}`;
+      ids.add(id);
+      if (chapter) ids.add(slug);
+      const attributes = `#${chapter ? slug : id}`;
+      chapter = false;
+      const extra = heading[2] === "References" ? " .unnumbered" : "";
+      // The book numbers headings itself, so drop a hand-typed "1. ".
+      const text = heading[2].replace(/^\d+\.\s+/, "");
+      return `${heading[1]} ${text} {${attributes}${extra}}`;
+    });
+
+    // ](./other.md#section) and ](#section) become references within the book.
+    s = s.replace(
+      /\]\((?:\.\/([^)#]+)\.md)?(?:#([^)]*))?\)/g,
+      (match, file, section) => {
+        if (!file && !section) return match;
+        const target = file ?? slug;
+        const id = section ? `${target}--${decodeURI(section)}` : target;
+        links.push({ from: slug, id });
+        return `](#${id})`;
+      },
+    );
+
+    // Statements become raw LaTeX around Markdown; references stay LaTeX.
+    s = mapSegments(s, {
+      text: (part) =>
+        part
+          .replace(statementLine, (_, edge, env, title, label) =>
+            raw(
+              `\\${edge}{${env}}${title ? `[{${title}}]` : ""}${label ? `\\label{${label}}` : ""}`,
+            ),
+          )
+          .replace(reference, (_, command, label) => {
+            const name = index.labels.get(label)?.name;
+            const tex =
+              command === "cref" && name
+                ? `\\hyperref[${label}]{${name}~\\ref*{${label}}}`
+                : `\\${command === "cref" ? "ref" : command}{${label}}`;
+            return `\`${tex}\`{=latex}`;
+          }),
+    });
+
+    // Blank lines inside display math would end the paragraph in LaTeX.
+    s = s.replace(/\$\$([\s\S]*?)\$\$/g, (m) => m.replace(/\n(\s*\n)+/g, "\n"));
+    // Text-drawn circuits that have a quantikz version.
+    s = s.replace(/^```text\n([\s\S]*?)^```$/gm, (block, body) => {
+      const hit = circuits.find(([key]) => body.includes(key));
+      return hit
+        ? raw(
+            `\\begin{center}\\begin{quantikz}\n${hit[1]}\n\\end{quantikz}\\end{center}`,
+          )
+        : block;
+    });
+    // > [!NOTE] Title, and ::: info Title, become titled statements.
+    s = s.replace(
+      /^> \[!(\w+)\][ \t]*(.*)\n((?:>.*(?:\n|$))*)/gm,
+      (_, kind, title, body) =>
+        statement(
+          title.trim() || kind[0] + kind.slice(1).toLowerCase(),
+          body.replace(/^> ?/gm, ""),
+        ),
+    );
+    s = s.replace(
+      /^::: *\w+ *(.*)\n([\s\S]*?)^:::[ \t]*$/gm,
+      (_, title, body) => statement(title.trim() || "Note", body),
+    );
+    s = s.replace(
+      /<img\s+src="([^"]+)"[^>]*>|!\[[^\]]*\]\(([^)\s]+)\)/g,
+      (_, a, b) =>
+        raw(
+          `\\begin{center}\\includegraphics[width=0.55\\linewidth,height=0.32\\textheight,keepaspectratio]{${image(a ?? b)}}\\end{center}`,
+        ),
+    );
+    return s;
+  });
+
+  // The first heading of a note is labelled with the note's own name.
+  const warnings = links
+    .filter(({ id }) => !ids.has(id))
+    .map(({ from, id }) => `${from}: no heading matches the link "${id}"`)
+    .concat(index.problems);
+  return { markdown: parts.join("\n\n"), warnings };
+}

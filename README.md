@@ -27,6 +27,45 @@ The website source is the VitePress configuration in `docs/.vitepress/`, the hom
 
 The sidebar is generated from the numbered filenames, so adding a new note such as `05-new-topic.md` automatically places it in the right order. A new collection is a new folder with numbered notes and an `index.md` containing only metadata (`title`, `subject`, `area` and an optional `order`); `subject` and `area` must match the folder names above it. The landing page lists subjects, areas and collections automatically, and gains a subject filter once there is more than one subject. Images are referenced relative to the note, e.g. `../../../../assets/figure.png`. Run `npm run sync` to refresh the local VitePress content manually; `npm run dev` and `npm run build` run it automatically.
 
+## PDFs
+
+Each collection is also typeset as a book, with a contents page, numbered
+equations and clickable references. This needs [Pandoc](https://pandoc.org),
+LaTeX with `latexmk` (MiKTeX or TeX Live) and, for WebP images, ImageMagick or
+`dwebp`.
+
+```sh
+npm run write   # dev server; saving a note rebuilds its collection's PDF
+npm run pdf     # build every PDF into pdf/
+```
+
+The deploy workflow builds the PDFs. "Read as PDF" under the sidebar opens one
+in the site's viewer (PDF.js), with contents, search, zoom, printing and
+download. Without a PDF the link opens a page to print from the browser.
+
+To refer to another part of a collection, link to its heading:
+`[text](./05-mathematical-formalism.md#generalized-ehrenfest-theorem)`, or
+`[text](#a-heading-in-this-note)`. The PDF adds the section and page number.
+
+Definitions, theorems and equations are written as in LaTeX and numbered on
+both the site and the PDF:
+
+```latex
+\begin{definition}[Hilbert space]\label{def:hilbert}
+A complete inner product space.
+\end{definition}
+
+By \cref{def:hilbert}, ... and from \eqref{eq:norm}, ...
+```
+
+The environments are `definition`, `theorem`, `lemma`, `proposition`,
+`corollary`, `postulate`, `example`, `remark` and `proof`. Put `\begin` and
+`\end` on their own lines. `\ref` gives the number, `\cref` adds the name, and
+`\eqref` refers to an equation with a `\label` inside its `$$` block.
+
+A circuit drawn in a `text` block stays plain text in the PDF until it has a
+`quantikz` version in `scripts/pdf/circuits.mjs`.
+
 ## Website and checks
 
 The notes are published as a VitePress site on GitHub Pages, served from `/<repository name>/` (the workflow sets `LIBRARY_BASE`; locally the site is at `/`). Pull requests run formatting, Markdown linting, and a full site build before they can be merged.

@@ -8,6 +8,8 @@
     "dev": "node scripts/sync-docs.mjs && vitepress dev docs",
     "build": "node scripts/sync-docs.mjs && node --max-old-space-size=4096 node_modules/vitepress/bin/vitepress.js build docs",
     "preview": "vitepress preview docs",
+    "pdf": "node scripts/pdf/build.mjs",
+    "write": "node scripts/pdf/build.mjs --dev",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "lint:md": "markdownlint-cli2 README.md \"notes/**/*.md\"",
@@ -20,6 +22,7 @@
     "@fontsource/ibm-plex-sans": "5.3.1",
     "@mdit/plugin-katex": "0.25.2",
     "katex": "0.16.47",
+    "pdfjs-dist": "6.5.438",
     "vitepress": "latest"
   },
   "devDependencies": {

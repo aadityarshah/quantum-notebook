@@ -624,3 +624,25 @@ body {
 .dark .VPSwitchAppearance .moon {
   display: none;
 }
+
+/* Sidebar link to the whole-collection print page. */
+.library .print-link {
+  display: block;
+  margin: 0.5rem 0 2rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--rule);
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--link);
+}
+
+/* \begin{definition} and friends. */
+.library .statement {
+  margin: 1.25rem 0;
+  padding-left: 1rem;
+  border-left: 2px solid var(--vp-c-brand-1);
+  scroll-margin-top: 6rem;
+}
+.library .statement > :first-child {
+  margin-bottom: 0.25rem;
+}

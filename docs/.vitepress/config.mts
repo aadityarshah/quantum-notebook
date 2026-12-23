@@ -2,6 +2,7 @@ import { defineConfig } from "vitepress";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { readCollections } from "./collections.mjs";
+import { configureLatex } from "./latex.mjs";
 import { configureMath, renderForSearch } from "./math.mjs";
 
 const notesDir = join(
@@ -29,7 +30,12 @@ export default defineConfig({
   cleanUrls: true,
   // sync-docs assembles the site source (landing page, notes, assets) here.
   srcDir: "content",
-  markdown: { config: configureMath },
+  markdown: {
+    config: (md) => {
+      configureMath(md);
+      configureLatex(md, notesDir);
+    },
+  },
   // Defence in depth: fail the build if any KaTeX error span is rendered.
   transformHtml(code, id) {
     const m = code.match(/class="katex-error"[^>]*title="([^"]*)"/);

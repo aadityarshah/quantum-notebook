@@ -1,0 +1,45 @@
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{graphicx,microtype}
+\usepackage{fancyhdr,emptypage}
+\usepackage{fvextra}
+% Numbered, two-level bookmarks: the contents sidebar of PDF readers.
+\AtBeginDocument{\hypersetup{bookmarksnumbered=true,bookmarksdepth=2}}
+\usepackage{tikz}
+\usetikzlibrary{quantikz2}
+% Macros the site's KaTeX setup provides that LaTeX does not have, or
+% defines differently (quantikz has its own \ket and \bra).
+\providecommand{\ket}{}
+\renewcommand{\ket}[1]{\mathord{|#1\rangle}}
+\providecommand{\bra}{}
+\renewcommand{\bra}[1]{\mathord{\langle#1|}}
+\providecommand{\braket}{}
+\renewcommand{\braket}[1]{\mathinner{\langle{#1}\rangle}}
+\providecommand{\lt}{<}
+\providecommand{\gt}{>}
+\newenvironment{statement}[1]
+  {\par\medskip\noindent\textbf{#1.}\enspace\itshape\ignorespaces}
+  {\par\medskip}
+% Statements share one counter per chapter; docs/.vitepress/latex.mjs matches.
+\newtheorem{theorem}{Theorem}[chapter]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{postulate}[theorem]{Postulate}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{chapter}
+\allowdisplaybreaks
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\nouppercase{\leftmark}}
+\fancyhead[R]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\setlength{\headheight}{14pt}
+\emergencystretch=2em
+% Greek letters typed directly into the text.
+\usepackage{newunicodechar}
+\newunicodechar{ν}{\ensuremath{\nu}}
+\newunicodechar{ϕ}{\ensuremath{\phi}}
